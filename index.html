@@ -38,7 +38,7 @@ label{display:block;font-size:12px;color:#e9edf1;font-weight:650;margin:0 0 8px}
       <button class="choice" type="button" data-colour="silver" aria-checked="false" style="--sw:#aeb9c7">Silver</button>
       <button class="choice" type="button" data-colour="purple" aria-checked="false" style="--sw:#7753a6">Purple</button>
     </div></div>
-    <p class="privacy">Your name and colour personalise your greeting. The page works without the optional visitor-record choice below. Activity is counted in daily totals; the site does not save IP addresses in its visitor database.</p><label class="consent-row" for="data-consent"><input id="data-consent" type="checkbox"><span>Optional: I agree that my first name and chosen colour may be stored securely for up to 30 days so Mofe can see visitor opt-ins. If I leave this unchecked, they stay on this device only.</span></label>
+    <p class="privacy">Your first name and chosen colour stay on this device only. The website does not save your name or colour to its database. Only daily totals and feedback you submit are stored securely.</p>
     <button class="primary" type="submit">Continue to your surprise&nbsp; →</button><p id="form-error" class="error" role="alert"></p>
   </form>
   <footer class="signature">From Mofe</footer>
@@ -76,14 +76,153 @@ nameInput.addEventListener('input',updatePreview);
 $$('.choice').forEach(b=>b.addEventListener('click',()=>setColour(b.dataset.colour)));
 function startMusic(){if(music||!window.AudioContext)return;try{music=new AudioContext();const notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46];let i=0;const phrase=()=>{if(!music||music.state==='closed')return;const now=music.currentTime,frequency=notes[i++%notes.length];[frequency,frequency/2].forEach((f,j)=>{const osc=music.createOscillator(),gain=music.createGain();osc.type='sine';osc.frequency.value=f;gain.gain.setValueAtTime(.0001,now+j*.02);gain.gain.exponentialRampToValueAtTime(j?.045:.09,now+.04+j*.02);gain.gain.exponentialRampToValueAtTime(.0001,now+1.1);osc.connect(gain);gain.connect(music.destination);osc.start(now+j*.02);osc.stop(now+1.15)});};phrase();musicTimer=setInterval(phrase,1350)}catch(e){}}
 function goSecond(){pageOne.hidden=true;pageTwo.hidden=false;$('#greeting-name').textContent=profile.name;setColour(profile.colour);history.replaceState({page:2},'','#greeting');window.scrollTo({top:0,behavior:'smooth'})}
-$('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);if($('#data-consent').checked){sendApi('visitor_opt_in',{firstName:name,selectedColour:colour,consent:true}).then(()=>toast('Your optional visitor record was saved.')).catch(()=>toast('Your greeting is ready, but the optional visitor record could not be saved.'))}startMusic();goSecond()});
+$('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);startMusic();goSecond()});
 function openGift(card){card.classList.add('opened');card.querySelector('.download').hidden=false;card.querySelector('.open-gift').textContent='Opened ✓';}
 $$('.gift').forEach(card=>{card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));card.querySelector('.gift-visual').addEventListener('click',()=>openGift(card));card.querySelector('.download').addEventListener('click',()=>downloadGift(card.dataset.kind))});
-function loadJsPDF(){if(window.jspdf&&window.jspdf.jsPDF)return Promise.resolve(window.jspdf.jsPDF);if(window.__pdfLoading)return window.__pdfLoading;window.__pdfLoading=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js';s.onload=()=>window.jspdf?resolve(window.jspdf.jsPDF):reject(Error('PDF library unavailable'));s.onerror=()=>reject(Error('Could not load PDF library'));document.head.appendChild(s)});return window.__pdfLoading}
-function rgb(doc,c){doc.setTextColor(c[0],c[1],c[2])}
-function safeName(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'friend'}
-function drawFooter(doc,page,total,p){const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFont('times','italic');doc.setFontSize(10);rgb(doc,p.light);doc.text('From Mofe',18,h-9);doc.text(page+' / '+total,w-18,h-9,{align:'right'})}
-async function downloadGift(kind){try{const JsPDF=await loadJsPDF(),p=palettes[(profile&&profile.colour)||colour]||palettes.gold,doc=kind==='calendar'?new JsPDF({orientation:'portrait',unit:'mm',format:'a4'}):new JsPDF({orientation:'landscape',unit:'mm',format:'a4'});if(kind==='calendar'){for(let m=0;m<12;m++){if(m)doc.addPage();const w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.setFillColor(8,19,33);doc.rect(0,0,w,h,'F');doc.setDrawColor(...p.accent);doc.setLineWidth(1);doc.roundedRect(10,10,w-20,h-20,3,3);doc.setFont('times','italic');doc.setFontSize(12);rgb(doc,p.light);doc.text('A YEAR OF NEW BEGINNINGS',w/2,27,{align:'center'});doc.setFont('times','bold');doc.setFontSize(31);rgb(doc,p.light);doc.text(new Date(Date.UTC(2027,m,1)).toLocaleString('en-GB',{month:'long',timeZone:'UTC'}),w/2,43,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(11);rgb(doc,p.accent);doc.text('2027  •  Made for '+profile.name,w/2,52,{align:'center'});const names=['MON','TUE','WED','THU','FRI','SAT','SUN'],x0=19,top=76,cw=(w-38)/7;doc.setFont('helvetica','bold');doc.setFontSize(9);rgb(doc,p.light);names.forEach((n,i)=>doc.text(n,x0+i*cw+cw/2,top,{align:'center'}));const first=(new Date(Date.UTC(2027,m,1)).getUTCDay()+6)%7,days=new Date(Date.UTC(2027,m+1,0)).getUTCDate();doc.setDrawColor(75,91,110);doc.setLineWidth(.2);for(let d=1;d<=days;d++){const cell=first+d-1,col=cell%7,row=Math.floor(cell/7),x=x0+col*cw+cw/2,y=top+12+row*21;doc.setFont('helvetica','normal');doc.setFontSize(11);rgb(doc,p.light);doc.text(String(d),x,y,{align:'center'});doc.line(x0+col*cw+3,top+17+row*21,x0+(col+1)*cw-3,top+17+row*21)}drawFooter(doc,m+1,12,p)}doc.save(safeName(profile.name)+'-2027-calendar.pdf')}else{const w=297,h=210;doc.setFillColor(8,19,33);doc.rect(0,0,w,h,'F');doc.setDrawColor(...p.accent);doc.setLineWidth(1.4);doc.roundedRect(10,10,w-20,h-20,3,3);doc.setDrawColor(...p.light);doc.setLineWidth(.3);doc.roundedRect(15,15,w-30,h-30,2,2);doc.setFont('times','italic');doc.setFontSize(13);rgb(doc,p.light);doc.text('A MOMENT WORTH CELEBRATING',w/2,39,{align:'center'});doc.setFont('times','bold');doc.setFontSize(30);doc.text('Certificate of Achievement',w/2,68,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(12);rgb(doc,p.accent);doc.text('PRESENTED TO',w/2,88,{align:'center'});doc.setFont('times','bold');doc.setFontSize(29);rgb(doc,p.light);doc.text(profile.name,w/2,112,{align:'center'});doc.setDrawColor(...p.accent);doc.line(79,119,218,119);doc.setFont('times','normal');doc.setFontSize(14);rgb(doc,p.light);doc.text('In recognition of completing 2026 with effort, growth',w/2,139,{align:'center'});doc.text('and perseverance. Every step forward matters.',w/2,149,{align:'center'});doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('DECEMBER 2026',w/2,178,{align:'center'});doc.setFont('times','italic');doc.setFontSize(12);rgb(doc,p.accent);doc.text('From Mofe',w/2,193,{align:'center'});doc.save(safeName(profile.name)+'-2026-certificate.pdf')}const counts=load('mofe-christmas-downloads',{});counts[kind]=(counts[kind]||0)+1;save('mofe-christmas-downloads',counts);sendApi('download',{kind}).catch(err=>console.warn('Download total was not recorded',err));toast(kind==='calendar'?'Your 2027 calendar is ready.':'Your certificate is ready.');maybeFeedback()}catch(err){console.error(err);toast('The PDF could not be created. Please try again while online.')}}
+function cleanPdfText(value){
+  const substitutions={'ø':'o','Ø':'O','ł':'l','Ł':'L','đ':'d','Đ':'D','ð':'d','Ð':'D','þ':'th','Þ':'Th','æ':'ae','Æ':'Ae','œ':'oe','Œ':'Oe','ß':'ss'};
+  return String(value).replace(/[øØłŁđĐðÐþÞæÆœŒß]/g,ch=>substitutions[ch]||ch)
+    .normalize('NFKD').replace(/\p{M}/gu,'')
+    .replace(/[^\x20-\x7E]/g,'?');
+}
+function pdfHex(value){
+  return Array.from(cleanPdfText(value)).map(ch=>ch.charCodeAt(0).toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+function mm(value){return value*72/25.4}
+function pdfColour(c){return c.map(v=>(v/255).toFixed(3)).join(' ')}
+function addPdfText(parts,value,xMm,yMm,size,font,colour,pageWidth,pageHeight,align='left'){
+  const safe=cleanPdfText(value);
+  const factors={F1:.48,F2:.51,F3:.48,F4:.53,F5:.56};
+  const width=safe.length*size*(factors[font]||.5);
+  let x=mm(xMm);
+  if(align==='center')x-=width/2;
+  if(align==='right')x-=width;
+  const y=mm(pageHeight-yMm);
+  parts.push('q '+pdfColour(colour)+' rg BT /'+font+' '+size+' Tf 1 0 0 1 '+x.toFixed(2)+' '+y.toFixed(2)+' Tm <'+pdfHex(safe)+'> Tj ET Q');
+}
+function addPdfRect(parts,xMm,yMm,wMm,hMm,fill,pageHeight){
+  parts.push('q '+pdfColour(fill)+' rg '+mm(xMm).toFixed(2)+' '+mm(pageHeight-yMm-hMm).toFixed(2)+' '+mm(wMm).toFixed(2)+' '+mm(hMm).toFixed(2)+' re f Q');
+}
+function addPdfBorder(parts,xMm,yMm,wMm,hMm,stroke,width,pageHeight){
+  parts.push('q '+pdfColour(stroke)+' RG '+width+' w '+mm(xMm).toFixed(2)+' '+mm(pageHeight-yMm-hMm).toFixed(2)+' '+mm(wMm).toFixed(2)+' '+mm(hMm).toFixed(2)+' re S Q');
+}
+function addPdfLine(parts,x1Mm,y1Mm,x2Mm,y2Mm,stroke,width,pageHeight){
+  parts.push('q '+pdfColour(stroke)+' RG '+width+' w '+mm(x1Mm).toFixed(2)+' '+mm(pageHeight-y1Mm).toFixed(2)+' m '+mm(x2Mm).toFixed(2)+' '+mm(pageHeight-y2Mm).toFixed(2)+' l S Q');
+}
+function buildVectorPdf(pages,widthMm,heightMm){
+  const width=mm(widthMm),height=mm(heightMm);
+  const objects=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>'
+  ];
+  const pageIds=[];
+  pages.forEach(commands=>{
+    const pageId=objects.length+1;
+    objects.push('');
+    const contentId=objects.length+1;
+    const stream=commands.join('\n');
+    objects.push('<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream');
+    objects[pageId-1]='<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+width.toFixed(2)+' '+height.toFixed(2)+'] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R /F4 6 0 R /F5 7 0 R >> >> /Contents '+contentId+' 0 R >>';
+    pageIds.push(pageId+' 0 R');
+  });
+  objects[1]='<< /Type /Pages /Kids ['+pageIds.join(' ')+'] /Count '+pages.length+' >>';
+  let result='%PDF-1.4\n% Christmas vector document\n';
+  const offsets=[0];
+  objects.forEach((object,index)=>{
+    offsets.push(result.length);
+    result+=(index+1)+' 0 obj\n'+object+'\nendobj\n';
+  });
+  const xref=result.length;
+  result+='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+  for(let i=1;i<offsets.length;i++)result+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+  result+='trailer\n<< /Size '+(objects.length+1)+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';
+  return new Blob([result],{type:'application/pdf'});
+}
+function savePdf(blob,fileName){
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url;link.download=fileName;link.rel='noopener';
+  document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function safeName(value){return cleanPdfText(value).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'friend'}
+function calendarPage(month,palette,name,pageNumber){
+  const w=210,h=297,parts=[];
+  addPdfRect(parts,0,0,w,h,[8,19,33],h);
+  addPdfBorder(parts,10,10,190,277,palette.accent,1.2,h);
+  addPdfBorder(parts,13,13,184,271,palette.light,.35,h);
+  addPdfText(parts,'A YEAR OF NEW BEGINNINGS',105,29,11,'F3',palette.light,w,h,'center');
+  const monthName=new Date(Date.UTC(2027,month,1)).toLocaleString('en-GB',{month:'long',timeZone:'UTC'});
+  addPdfText(parts,monthName,105,52,29,'F2',palette.light,w,h,'center');
+  addPdfText(parts,'2027 - Made for '+name,105,64,11,'F4',palette.accent,w,h,'center');
+  addPdfLine(parts,23,76,187,76,palette.accent,.7,h);
+  const names=['MON','TUE','WED','THU','FRI','SAT','SUN'],x0=18,cw=174/7;
+  names.forEach((day,index)=>addPdfText(parts,day,x0+index*cw+cw/2,91,8.5,'F5',palette.light,w,h,'center'));
+  addPdfLine(parts,18,98,192,98,[75,91,110],.4,h);
+  const first=(new Date(Date.UTC(2027,month,1)).getUTCDay()+6)%7;
+  const days=new Date(Date.UTC(2027,month+1,0)).getUTCDate();
+  for(let row=0;row<6;row++)addPdfLine(parts,18,119+row*26,192,119+row*26,[55,72,93],.25,h);
+  for(let day=1;day<=days;day++){
+    const cell=first+day-1,col=cell%7,row=Math.floor(cell/7);
+    addPdfText(parts,String(day),x0+col*cw+cw/2,112+row*26,12,'F4',palette.light,w,h,'center');
+  }
+  addPdfText(parts,'From Mofe',18,280,10,'F3',palette.light,w,h);
+  addPdfText(parts,pageNumber+' / 12',192,280,9,'F4',palette.light,w,h,'right');
+  return parts;
+}
+function certificatePage(palette,name){
+  const w=297,h=210,parts=[];
+  addPdfRect(parts,0,0,w,h,[8,19,33],h);
+  addPdfBorder(parts,10,10,277,190,palette.accent,1.5,h);
+  addPdfBorder(parts,15,15,267,180,palette.light,.45,h);
+  addPdfText(parts,'A MOMENT WORTH CELEBRATING',148.5,39,12,'F3',palette.light,w,h,'center');
+  addPdfText(parts,'Certificate of Achievement',148.5,69,27,'F2',palette.light,w,h,'center');
+  addPdfText(parts,'PRESENTED TO',148.5,89,11,'F5',palette.accent,w,h,'center');
+  const size=Math.max(20,Math.min(29,680/Math.max(1,cleanPdfText(name).length)));
+  addPdfText(parts,name,148.5,113,size,'F2',palette.light,w,h,'center');
+  addPdfLine(parts,78,121,219,121,palette.accent,.8,h);
+  addPdfText(parts,'In recognition of completing 2026 with effort, growth',148.5,142,13,'F1',palette.light,w,h,'center');
+  addPdfText(parts,'and perseverance. Every step forward matters.',148.5,152,13,'F1',palette.light,w,h,'center');
+  addPdfText(parts,'DECEMBER 2026',148.5,178,10,'F5',palette.accent,w,h,'center');
+  addPdfText(parts,'From Mofe',148.5,191,12,'F3',palette.light,w,h,'center');
+  return parts;
+}
+async function downloadGift(kind){
+  const buttons=$$('.gift .download');buttons.forEach(button=>button.disabled=true);
+  try{
+    const selected=profile&&profile.name?profile:{name:'Friend',colour:colour};
+    const palette=palettes[selected.colour]||palettes.gold;
+    let blob,fileName;
+    if(kind==='calendar'){
+      const pages=[];
+      for(let month=0;month<12;month++)pages.push(calendarPage(month,palette,selected.name,month+1));
+      blob=buildVectorPdf(pages,210,297);
+      fileName=safeName(selected.name)+'-2027-calendar.pdf';
+    }else if(kind==='certificate'){
+      blob=buildVectorPdf([certificatePage(palette,selected.name)],297,210);
+      fileName=safeName(selected.name)+'-2026-certificate.pdf';
+    }else{
+      throw new Error('Unknown gift type');
+    }
+    if(!blob||blob.size<500)throw new Error('The PDF could not be assembled');
+    savePdf(blob,fileName);
+    const counts=load('mofe-christmas-downloads',{});
+    counts[kind]=(counts[kind]||0)+1;save('mofe-christmas-downloads',counts);
+    sendApi('download',{kind}).catch(err=>console.warn('Download total was not recorded',err));
+    toast(kind==='calendar'?'Your 2027 calendar is ready.':'Your certificate is ready.');
+    maybeFeedback();
+  }catch(err){
+    console.error(err);
+    toast('The PDF could not be created. Please try again.');
+  }finally{
+    buttons.forEach(button=>button.disabled=false);
+  }
+}
 function maybeFeedback(){const state=load('mofe-feedback-state',{dismissals:0,submitted:false,shown:false,lastDismissed:0});const counts=load('mofe-christmas-downloads',{});if(state.submitted||state.dismissals>=2||(!counts.calendar&&!counts.certificate))return;if(state.shown)return;const wait=state.dismissals===1?Math.max(0,300000-(Date.now()-state.lastDismissed)):1200;state.shown=true;save('mofe-feedback-state',state);feedbackTimer=setTimeout(()=>{const fresh=load('mofe-feedback-state',state);if(!fresh.submitted&&fresh.dismissals<2){$('#feedback').hidden=false;$('#close-feedback').focus()}},wait)}
 function closeFeedback(){const s=load('mofe-feedback-state',{dismissals:0});s.dismissals=Math.min(2,(s.dismissals||0)+1);s.lastDismissed=Date.now();s.shown=false;save('mofe-feedback-state',s);$('#feedback').hidden=true;if(s.dismissals===1){toast('Thanks. You may see the feedback note once more in five minutes.');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{const fresh=load('mofe-feedback-state',{dismissals:0,submitted:false,shown:false});if(!fresh.submitted&&fresh.dismissals===1){fresh.shown=true;save('mofe-feedback-state',fresh);$('#feedback').hidden=false;$('#close-feedback').focus()}},300000)}else{clearTimeout(feedbackTimer)}}
 $('#close-feedback').addEventListener('click',closeFeedback);$('#feedback').addEventListener('click',e=>{if(e.target===$('#feedback'))closeFeedback()});
