@@ -125,7 +125,7 @@ function startMusic(){
   }catch(e){music=null;showMusicRetry();}
 }
 $('#music-retry').addEventListener('click',startMusic);
-function goSecond(){pageOne.hidden=true;pageTwo.hidden=false;$('#greeting-name').textContent=profile.name;setColour(profile.colour);history.replaceState({page:2},'','#greeting');window.scrollTo({top:0,behavior:'smooth'})}
+function goSecond(){pageOne.hidden=true;pageTwo.hidden=false;$('#greeting-name').textContent=profile.name;setColour(profile.colour);history.replaceState({page:2},'','#greeting');window.scrollTo({top:0,behavior:'smooth'});prewarmGiftImages()}
 document.addEventListener('pointerdown',()=>{if(profile)startMusic()});
 document.addEventListener('keydown',()=>{if(profile)startMusic()});
 $('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);startMusic();goSecond()});
@@ -229,6 +229,9 @@ function buildVectorPdf(pages,widthMm,heightMm){
   return new Blob([result],{type:'application/pdf'});
 }
 let preparedFile=null;
+const preparedGiftBlobs=new Map();
+const giftBlobTasks=new Map();
+let giftRenderQueue=Promise.resolve();
 function recordPreparedDownload(){
   if(!preparedFile||preparedFile.recorded)return;
   preparedFile.recorded=true;
@@ -314,7 +317,7 @@ function certificatePage(palette,name){
   const size=Math.max(21,Math.min(34,700/Math.max(1,cleanPdfText(name).length)));
   addPdfText(parts,name,148.5,133,size,'F2',navy,w,h,'center');
   addPdfLine(parts,78,140,219,140,palette.accent,.85,h);
-  addPdfText(parts,'This keepsake celebrates your effort, growth and perseverance',148.5,157,12,'F1',ink,w,h,'center');
+  addPdfText(parts,'This certificate celebrates your effort, growth and perseverance',148.5,157,12,'F1',ink,w,h,'center');
   addPdfText(parts,'throughout 2026. Every step forward matters.',148.5,168,12,'F1',ink,w,h,'center');
   addPdfLine(parts,27,177,270,177,[205,196,177],.45,h);
   addPdfText(parts,'FROM MOFE',42,190,9,'F5',navy,w,h);
@@ -387,7 +390,7 @@ function renderCertificateImage(scale=1){
   let nameSize=132;ctx.font='bold '+nameSize+'px Georgia';while(ctx.measureText(selected.name).width>2200&&nameSize>64){nameSize-=4;ctx.font='bold '+nameSize+'px Georgia';}
   ctx.fillStyle=ink;ctx.fillText(selected.name,1500,930,2200);
   ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(900,1000);ctx.lineTo(2100,1000);ctx.stroke();
-  ctx.fillStyle='#505966';ctx.font='46px Georgia';ctx.fillText('This picture celebrates your effort, growth and perseverance',1500,1155,2450);
+  ctx.fillStyle='#505966';ctx.font='46px Georgia';ctx.fillText('This certificate celebrates your effort, growth and perseverance',1500,1155,2450);
   ctx.fillText('throughout 2026. Every step forward matters.',1500,1235,2450);
   ctx.fillStyle=gold;ctx.font='bold 36px Arial';ctx.fillText('KEEP GOING. YOUR STORY IS STILL UNFOLDING.',1500,1435);
   ctx.strokeStyle='#c7b995';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(380,1565);ctx.lineTo(2620,1565);ctx.stroke();
@@ -428,6 +431,27 @@ async function createGiftImageBlob(renderer){
   }
   throw lastError||new Error('The gift picture could not be created');
 }
+async function getGiftImageBlob(kind){
+  if(preparedGiftBlobs.has(kind))return Promise.resolve(preparedGiftBlobs.get(kind));
+  if(giftBlobTasks.has(kind))return giftBlobTasks.get(kind);
+  const renderer=kind==='calendar'?renderCalendarImage:kind==='certificate'?renderCertificateImage:null;
+  if(!renderer)return Promise.reject(new Error('Unknown gift type'));
+  const task=giftRenderQueue.then(()=>createGiftImageBlob(renderer)).then(blob=>{
+    preparedGiftBlobs.set(kind,blob);
+    return blob;
+  }).finally(()=>giftBlobTasks.delete(kind));
+  giftBlobTasks.set(kind,task);
+  giftRenderQueue=task.then(()=>undefined,()=>undefined);
+  return task;
+}
+function prewarmGiftImages(){
+  const warm=()=>{
+    getGiftImageBlob('calendar').catch(error=>console.warn('Calendar pre-preparation failed; it can be retried when selected.',error))
+      .then(()=>getGiftImageBlob('certificate').catch(error=>console.warn('Certificate pre-preparation failed; it can be retried when selected.',error)));
+  };
+  if(typeof window.requestIdleCallback==='function')window.requestIdleCallback(warm,{timeout:1800});
+  else window.setTimeout(warm,450);
+}
 async function downloadCertificateImage(){
   const card=$('.gift[data-kind="certificate"]');
   const button=card?.querySelector('.download-image');
@@ -437,7 +461,7 @@ async function downloadCertificateImage(){
   const detail=card?.querySelector('.gift-details');
   if(detail)detail.textContent='Preparing your personalised certificate picture…';
   try{
-    const blob=await createGiftImageBlob(renderCertificateImage);
+    const blob=await getGiftImageBlob('certificate');
     const fileName=safeName(profile&&profile.name?profile.name:'friend')+'-2026-certificate.png';
     const links=await uploadGiftForDownload(blob,fileName,'certificate');
     prepareFileDownload(blob,fileName,'certificate',links);
@@ -462,7 +486,7 @@ async function downloadCalendarImage(){
   const detail=card?.querySelector('.gift-details');
   if(detail)detail.textContent='Preparing your personalised 2027 calendar…';
   try{
-    const blob=await createGiftImageBlob(renderCalendarImage);
+    const blob=await getGiftImageBlob('calendar');
     const fileName=safeName(profile&&profile.name?profile.name:'friend')+'-2027-calendar.png';
     const links=await uploadGiftForDownload(blob,fileName,'calendar');
     prepareFileDownload(blob,fileName,'calendar',links);
