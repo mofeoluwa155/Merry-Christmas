@@ -49,8 +49,8 @@ label{display:block;font-size:12px;color:#e9edf1;font-weight:650;margin:0 0 8px}
   <button id="music-retry" class="small-btn music-retry" type="button" hidden>Play Christmas music ♪</button>
   <section class="gifts"><div class="gifts-head"><p class="eyebrow">A little something for you</p><h2>Two gifts, just for you</h2><p>Choose either present to open first. Both will be waiting for you.</p></div>
     <div class="gift-grid">
-      <article class="gift" data-kind="calendar"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 01</p><h3>Your 2027 Calendar</h3><p>A fresh year, with your name and chosen colours.</p><div class="gift-details">Your personalised calendar is ready to prepare.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button" hidden>Save calendar picture ↓</button></div></div></article>
-      <article class="gift" data-kind="certificate"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 02</p><h3>Certificate of Achievement</h3><p>A little reminder of your growth through 2026.</p><div class="gift-details">A keepsake celebrating your effort and perseverance.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button" hidden>Save certificate picture ↓</button></div></div></article>
+      <article class="gift" data-kind="calendar"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 01</p><h3>Your 2027 Calendar</h3><p>A fresh year, with your name and chosen colours.</p><div class="gift-details">Your personalised calendar is ready to prepare.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button">Create & save calendar ↓</button></div></div></article>
+      <article class="gift" data-kind="certificate"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 02</p><h3>Certificate of Achievement</h3><p>A little reminder of your growth through 2026.</p><div class="gift-details">A keepsake celebrating your effort and perseverance.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button">Create & save certificate ↓</button></div></div></article>
     </div>
   </section>
   <footer class="signature">From Mofe</footer>
@@ -130,25 +130,34 @@ document.addEventListener('pointerdown',()=>{if(profile)startMusic()});
 document.addEventListener('keydown',()=>{if(profile)startMusic()});
 $('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);startMusic();goSecond()});
 function openGift(card){
-  if(card.classList.contains('opened'))return;
-  card.classList.add('opened');
+  if(!card.classList.contains('opened'))card.classList.add('opened');
   const openButton=card.querySelector('.open-gift');
   const imageButton=card.querySelector('.download-image');
   if(imageButton){
-    imageButton.hidden=false;
     imageButton.disabled=false;
-    imageButton.textContent=card.dataset.kind==='calendar'?'Save calendar picture ↓':'Save certificate picture ↓';
+    imageButton.textContent=card.dataset.kind==='calendar'?'Create & save calendar ↓':'Create & save certificate ↓';
   }
   if(openButton){
     openButton.textContent='Opened ✓';
     openButton.setAttribute('aria-expanded','true');
   }
 }
-$('.gift').forEach(card=>{
-  card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));
-  card.querySelector('.gift-visual').addEventListener('click',()=>openGift(card));
-  const imageButton=card.querySelector('.download-image');
-  if(imageButton)imageButton.addEventListener('click',()=>card.dataset.kind==='calendar'?downloadCalendarImage():downloadCertificateImage());
+document.addEventListener('click',event=>{
+  const target=event.target instanceof Element?event.target:null;
+  if(!target)return;
+  const saveButton=target.closest('.download-image');
+  if(saveButton){
+    const card=saveButton.closest('.gift');
+    if(!card)return;
+    event.preventDefault();
+    if(card.dataset.kind==='calendar')downloadCalendarImage();
+    else if(card.dataset.kind==='certificate')downloadCertificateImage();
+    return;
+  }
+  const openButton=target.closest('.open-gift');
+  const visual=target.closest('.gift-visual');
+  const card=(openButton||visual)?.closest('.gift');
+  if(card)openGift(card);
 });
 function cleanPdfText(value){
   const substitutions={'ø':'o','Ø':'O','ł':'l','Ł':'L','đ':'d','Đ':'D','ð':'d','Ð':'D','þ':'th','Þ':'Th','æ':'ae','Æ':'Ae','œ':'oe','Œ':'Oe','ß':'ss'};
