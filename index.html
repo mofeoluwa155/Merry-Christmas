@@ -56,7 +56,7 @@ label{display:block;font-size:12px;color:#e9edf1;font-weight:650;margin:0 0 8px}
   <footer class="signature">From Mofe</footer>
 </section>
 </main>
-<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><img id="ready-preview" alt="Preview of your personalised picture" style="display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#081321;margin:12px 0;border:1px solid #ffffff22"><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Save picture to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save picture ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open picture ↗</a></div><p id="file-help" class="file-help">Works across iPad, iPhone, Android, Windows, Mac and Chromebooks. Choose Download PNG, Share / Save, or Open picture.</p></section></div>
+<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><img id="ready-preview" alt="Preview of your personalised picture" style="display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#081321;margin:12px 0;border:1px solid #ffffff22"><div class="file-actions"><a id="ready-download" class="primary download-link" href="#">Download picture now ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save picture ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open picture to save to Photos ↗</a></div><p id="file-help" class="file-help">Your picture is ready. Download it to your device, or open the image and use your device’s Share / Save Image option.</p></section></div>
 <div id="feedback" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title"><button id="close-feedback" class="close" type="button" aria-label="Close feedback">×</button><p class="eyebrow">A quick note</p><h2 id="feedback-title">How was your little surprise?</h2><p>Feedback is optional. If you choose to submit a rating, your first name and rating, plus any optional comment, are sent securely to Mofe and kept for up to 90 days. Please do not include private or personal details.</p><div id="stars" class="stars" role="radiogroup" aria-label="Rate your experience"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="comment">Anything you would like to say? <span style="color:#8997a8;font-weight:400">Optional</span></label><textarea id="comment" maxlength="500" placeholder="Share a short comment. Do not include private details..."></textarea><p id="feedback-error" class="error"></p><button id="submit-feedback" class="primary" type="button">Send feedback →</button></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
@@ -129,8 +129,29 @@ function goSecond(){pageOne.hidden=true;pageTwo.hidden=false;$('#greeting-name')
 document.addEventListener('pointerdown',()=>{if(profile)startMusic()});
 document.addEventListener('keydown',()=>{if(profile)startMusic()});
 $('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);startMusic();goSecond()});
-function openGift(card){if(card.classList.contains('opened'))return;card.classList.add('opened');const openButton=card.querySelector('.open-gift');const imageButton=card.querySelector('.download-image');if(imageButton)imageButton.hidden=false;if(openButton){openButton.textContent='Opened ✓';openButton.setAttribute('aria-expanded','true');}}
-$$('.gift').forEach(card=>{card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));card.querySelector('.gift-visual').addEventListener('click',()=>openGift(card));const imageButton=card.querySelector('.download-image');if(imageButton)imageButton.addEventListener('click',()=>card.dataset.kind==='calendar'?downloadCalendarImage():downloadCertificateImage())});
+function openGift(card){
+  const kind=card.dataset.kind;
+  if(!card.classList.contains('opened')){
+    card.classList.add('opened');
+    const openButton=card.querySelector('.open-gift');
+    const imageButton=card.querySelector('.download-image');
+    if(imageButton)imageButton.hidden=false;
+    if(openButton){openButton.textContent='Preparing picture…';openButton.setAttribute('aria-expanded','true');}
+  }
+  if(card.dataset.preparing==='true')return;
+  if(card.dataset.prepared==='true'&&preparedFile&&preparedFile.kind===kind){
+    $('#file-ready').hidden=false;
+    return;
+  }
+  if(kind==='calendar')downloadCalendarImage();
+  else downloadCertificateImage();
+}
+$('.gift').forEach(card=>{
+  card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));
+  card.querySelector('.gift-visual').addEventListener('click',()=>openGift(card));
+  const imageButton=card.querySelector('.download-image');
+  if(imageButton)imageButton.addEventListener('click',()=>card.dataset.kind==='calendar'?downloadCalendarImage():downloadCertificateImage());
+});
 function cleanPdfText(value){
   const substitutions={'ø':'o','Ø':'O','ł':'l','Ł':'L','đ':'d','Đ':'D','ð':'d','Ð':'D','þ':'th','Þ':'Th','æ':'ae','Æ':'Ae','œ':'oe','Œ':'Oe','ß':'ss'};
   return String(value).replace(/[øØłŁđĐðÐþÞæÆœŒß]/g,ch=>substitutions[ch]||ch)
@@ -215,21 +236,20 @@ function prepareFileDownload(blob,fileName,kind,links){
   preparedFile={blob,file,downloadUrl:links.download_url,previewUrl:links.preview_url,fileName,kind,recorded:false};
   const download=$('#ready-download');
   download.href=links.download_url;
-  download.removeAttribute('download');
-  download.textContent='Download PNG to this device ↓';
+  download.textContent='Download picture now ↓';
   download.setAttribute('aria-label','Download PNG '+fileName);
   const open=$('#ready-open');
   open.href=links.preview_url;
   open.target='_blank';
   open.rel='noopener noreferrer';
   $('#ready-preview').src=links.preview_url;
-  $('#file-ready-title').textContent=kind==='calendar'?'Your 2027 calendar picture is ready':'Your 2026 certificate picture is ready';
-  $('#file-ready-description').textContent='Your personalised PNG has been prepared. The download is now a normal secure web link, not a temporary file stored in your browser.';
+  $('#file-ready-title').textContent=kind==='calendar'?'Your 2027 calendar is ready':'Your 2026 certificate is ready';
+  $('#file-ready-description').textContent='Your personalised picture is ready. Tap Download picture now to save the PNG to your device.';
   const share=$('#ready-share');
   let canShareFiles=false;
   try{canShareFiles=!!(file&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[file]})));}catch(e){}
   share.hidden=!canShareFiles;
-  $('#file-help').textContent='Works across iPad, iPhone, Android, Windows, Mac and Chromebooks. On iPad or iPhone, choose Share / Save and select Save Image or Save to Files; you can also open the picture and use Safari’s Share menu. On Android, choose Download or Share. On a laptop or computer, choose Download PNG; use Open picture and Save image as if the browser previews it.';
+  $('#file-help').textContent='iPad / iPhone: Download saves to Files → Downloads. To save to Photos, use Share / Save picture or open the image and choose Save Image. Android: Download saves to Downloads. Laptop / computer: the PNG saves to your Downloads folder. The link works for 24 hours.';
   $('#file-ready').hidden=false;
   $('#close-file-ready').focus();
 }
@@ -402,24 +422,64 @@ async function createGiftImageBlob(renderer){
   throw lastError||new Error('The gift picture could not be created');
 }
 async function downloadCertificateImage(){
-  const button=$('.gift[data-kind="certificate"] .download-image');if(button)button.disabled=true;
+  const card=$('.gift[data-kind="certificate"]');
+  const button=card?.querySelector('.download-image');
+  if(card?.dataset.preparing==='true')return;
+  if(card)card.dataset.preparing='true';
+  if(button){button.disabled=true;button.textContent='Preparing picture…';}
+  const openButton=card?.querySelector('.open-gift');
+  if(openButton)openButton.textContent='Preparing picture…';
+  const detail=card?.querySelector('.gift-details');
+  if(detail)detail.textContent='Preparing your personalised certificate picture…';
   try{
     const blob=await createGiftImageBlob(renderCertificateImage);
     const fileName=safeName(profile&&profile.name?profile.name:'friend')+'-2026-certificate.png';
     const links=await uploadGiftForDownload(blob,fileName,'certificate');
     prepareFileDownload(blob,fileName,'certificate',links);
-  }catch(err){console.error(err);toast(err&&err.message?err.message:'The certificate picture could not be created. Please try again.');}
-  finally{if(button)button.disabled=false;}
+    if(card)card.dataset.prepared='true';
+    if(detail)detail.textContent='Your certificate picture is ready to save.';
+    if(openButton)openButton.textContent='Picture ready ✓';
+    if(button)button.textContent='Prepare picture again';
+  }catch(err){
+    console.error(err);
+    if(detail)detail.textContent='Picture preparation failed. Tap Try again.';
+    if(openButton)openButton.textContent='Try again ↗';
+    if(button)button.textContent='Try again';
+    toast(err&&err.message?err.message:'The certificate picture could not be created. Please try again.');
+  }finally{
+    if(card)delete card.dataset.preparing;
+    if(button)button.disabled=false;
+  }
 }
 async function downloadCalendarImage(){
-  const button=$('.gift[data-kind="calendar"] .download-image');if(button)button.disabled=true;
+  const card=$('.gift[data-kind="calendar"]');
+  const button=card?.querySelector('.download-image');
+  if(card?.dataset.preparing==='true')return;
+  if(card)card.dataset.preparing='true';
+  if(button){button.disabled=true;button.textContent='Preparing picture…';}
+  const openButton=card?.querySelector('.open-gift');
+  if(openButton)openButton.textContent='Preparing picture…';
+  const detail=card?.querySelector('.gift-details');
+  if(detail)detail.textContent='Preparing your personalised 2027 calendar…';
   try{
     const blob=await createGiftImageBlob(renderCalendarImage);
     const fileName=safeName(profile&&profile.name?profile.name:'friend')+'-2027-calendar.png';
     const links=await uploadGiftForDownload(blob,fileName,'calendar');
     prepareFileDownload(blob,fileName,'calendar',links);
-  }catch(err){console.error(err);toast(err&&err.message?err.message:'The calendar picture could not be created. Please try again.');}
-  finally{if(button)button.disabled=false;}
+    if(card)card.dataset.prepared='true';
+    if(detail)detail.textContent='Your calendar picture is ready to save.';
+    if(openButton)openButton.textContent='Picture ready ✓';
+    if(button)button.textContent='Prepare picture again';
+  }catch(err){
+    console.error(err);
+    if(detail)detail.textContent='Picture preparation failed. Tap Try again.';
+    if(openButton)openButton.textContent='Try again ↗';
+    if(button)button.textContent='Try again';
+    toast(err&&err.message?err.message:'The calendar picture could not be created. Please try again.');
+  }finally{
+    if(card)delete card.dataset.preparing;
+    if(button)button.disabled=false;
+  }
 }
 function maybeFeedback(){const state=load('mofe-feedback-state',{dismissals:0,submitted:false,shown:false,lastDismissed:0});const counts=load('mofe-christmas-downloads',{});if(state.submitted||state.dismissals>=2||(!counts.calendar&&!counts.certificate))return;if(state.shown)return;const wait=state.dismissals===1?Math.max(0,300000-(Date.now()-state.lastDismissed)):1200;state.shown=true;save('mofe-feedback-state',state);feedbackTimer=setTimeout(()=>{const fresh=load('mofe-feedback-state',state);if(!fresh.submitted&&fresh.dismissals<2){$('#feedback').hidden=false;$('#close-feedback').focus()}},wait)}
 function closeFeedback(){const s=load('mofe-feedback-state',{dismissals:0});s.dismissals=Math.min(2,(s.dismissals||0)+1);s.lastDismissed=Date.now();s.shown=false;save('mofe-feedback-state',s);$('#feedback').hidden=true;if(s.dismissals===1){toast('Thanks. You may see the feedback note once more in five minutes.');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{const fresh=load('mofe-feedback-state',{dismissals:0,submitted:false,shown:false});if(!fresh.submitted&&fresh.dismissals===1){fresh.shown=true;save('mofe-feedback-state',fresh);$('#feedback').hidden=false;$('#close-feedback').focus()}},300000)}else{clearTimeout(feedbackTimer)}}
