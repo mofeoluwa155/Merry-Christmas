@@ -56,7 +56,7 @@ label{display:block;font-size:12px;color:#e9edf1;font-weight:650;margin:0 0 8px}
   <footer class="signature">From Mofe</footer>
 </section>
 </main>
-<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Download to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save a copy ↗</button></div><p class="file-help">On iPhone or iPad, use Share and choose Save to Files. On Android, choose Download or Save from the share sheet.</p></section></div>
+<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Download to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save a copy ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open / Preview file ↗</a></div><p class="file-help">On iPhone or iPad, use Share and choose Save to Files. On Android, choose Download or Save from the share sheet.</p></section></div>
 <div id="feedback" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title"><button id="close-feedback" class="close" type="button" aria-label="Close feedback">×</button><p class="eyebrow">A quick note</p><h2 id="feedback-title">How was your little surprise?</h2><p>Your rating and optional comment are sent securely to Mofe and kept for up to 90 days. Please do not include private or personal details.</p><div id="stars" class="stars" role="radiogroup" aria-label="Rate your experience"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="comment">Anything you would like to say? <span style="color:#8997a8;font-weight:400">Optional</span></label><textarea id="comment" maxlength="500" placeholder="Share a short comment. Do not include private details..."></textarea><p id="feedback-error" class="error"></p><button id="submit-feedback" class="primary" type="button">Send feedback →</button></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
@@ -194,12 +194,12 @@ function recordPreparedDownload(){
   const kind=preparedFile.kind;
   const counts=load('mofe-christmas-downloads',{});counts[kind]=(counts[kind]||0)+1;save('mofe-christmas-downloads',counts);
   sendApi('download',{kind}).catch(err=>console.warn('Download total was not recorded',err));
-  setTimeout(maybeFeedback,3500);
 }
 function prepareFileDownload(blob,fileName,kind){
   if(!blob||!blob.size)throw new Error('The file is empty');
   if(preparedFile?.url)URL.revokeObjectURL(preparedFile.url);
   const url=URL.createObjectURL(blob);
+  $('#ready-open').href=url;
   let file=null;
   try{if(typeof File!=='undefined')file=new File([blob],fileName,{type:blob.type||'application/octet-stream'});}catch(e){}
   preparedFile={blob,file,url,fileName,kind,recorded:false};
@@ -217,10 +217,10 @@ $('#ready-download').addEventListener('click',()=>{recordPreparedDownload();});
 $('#ready-share').addEventListener('click',async()=>{
   if(!preparedFile?.file||!navigator.share)return;
   const share=navigator.share;
-  try{await share.call(navigator,{files:[preparedFile.file],title:'Your Christmas gift',text:'Your personalised gift from Mofe'});recordPreparedDownload();$('#file-ready').hidden=true;toast('Your share sheet was opened.');}
+  try{await share.call(navigator,{files:[preparedFile.file],title:'Your Christmas gift',text:'Your personalised gift from Mofe'});recordPreparedDownload();closeFileReady();toast('Your share sheet was opened.');}
   catch(error){if(error?.name!=='AbortError')toast('Sharing was not available. Try Download to device instead.');}
 });
-function closeFileReady(){$('#file-ready').hidden=true;}
+function closeFileReady(){$('#file-ready').hidden=true;if(preparedFile?.recorded)setTimeout(maybeFeedback,1200);}
 $('#close-file-ready').addEventListener('click',closeFileReady);
 $('#file-ready').addEventListener('click',event=>{if(event.target===$('#file-ready'))closeFileReady();});
 window.addEventListener('pagehide',()=>{if(preparedFile?.url)URL.revokeObjectURL(preparedFile.url);});
