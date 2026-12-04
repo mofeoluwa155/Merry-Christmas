@@ -56,7 +56,7 @@ label{display:block;font-size:12px;color:#e9edf1;font-weight:650;margin:0 0 8px}
   <footer class="signature">From Mofe</footer>
 </section>
 </main>
-<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><img id="ready-preview" alt="Preview of your personalised picture" style="display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#081321;margin:12px 0;border:1px solid #ffffff22"><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Save picture to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save picture ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open picture ↗</a></div><p class="file-help">The gift is a PNG picture, not a PDF. On iPhone, use Share and choose Save Image or Save to Photos. On Android, use Save or Download from the share sheet.</p></section></div>
+<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><img id="ready-preview" alt="Preview of your personalised picture" style="display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#081321;margin:12px 0;border:1px solid #ffffff22"><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Save picture to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save picture ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open picture ↗</a></div><p id="file-help" class="file-help">The gift is a high-quality PNG picture. Choose Download, Share / Save, or Open picture.</p></section></div>
 <div id="feedback" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title"><button id="close-feedback" class="close" type="button" aria-label="Close feedback">×</button><p class="eyebrow">A quick note</p><h2 id="feedback-title">How was your little surprise?</h2><p>Feedback is optional. If you choose to submit a rating, your first name and rating, plus any optional comment, are sent securely to Mofe and kept for up to 90 days. Please do not include private or personal details.</p><div id="stars" class="stars" role="radiogroup" aria-label="Rate your experience"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="comment">Anything you would like to say? <span style="color:#8997a8;font-weight:400">Optional</span></label><textarea id="comment" maxlength="500" placeholder="Share a short comment. Do not include private details..."></textarea><p id="feedback-error" class="error"></p><button id="submit-feedback" class="primary" type="button">Send feedback →</button></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
@@ -202,24 +202,40 @@ function prepareFileDownload(blob,fileName,kind){
   $('#ready-open').href=url;
   $('#ready-preview').src=url;
   let file=null;
-  try{if(typeof File!=='undefined')file=new File([blob],fileName,{type:blob.type||'application/octet-stream'});}catch(e){}
+  try{if(typeof File!=='undefined')file=new File([blob],fileName,{type:'image/png'});}catch(e){}
   preparedFile={blob,file,url,fileName,kind,recorded:false};
-  const link=$('#ready-download');link.href=url;link.download=fileName;link.setAttribute('aria-label','Save picture '+fileName);
+  const link=$('#ready-download');link.href=url;link.download=fileName;link.setAttribute('aria-label','Download PNG '+fileName);
+  link.textContent='Download PNG to this device ↓';
   $('#file-ready-title').textContent=kind==='calendar'?'Your 2027 calendar picture is ready':'Your 2026 certificate picture is ready';
-  $('#file-ready-description').textContent='Your personalised PNG picture is ready. Save it to your photos or device, or share it.';
+  $('#file-ready-description').textContent='Your personalised high-quality PNG picture is ready. Choose Download, Share / Save, or Open picture.';
   const share=$('#ready-share');
   let canShareFiles=false;
-  try{canShareFiles=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(e){}
+  try{canShareFiles=!!(file&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({files:[file]})));}catch(e){}
   share.hidden=!canShareFiles;
+  $('#file-help').textContent='On iPad or iPhone, use Share / Save picture and choose Save to Files or Save Image. If sharing is unavailable, open the picture and use the browser save or share option. On a laptop, choose Download PNG or open the picture and use Save image as.';
   $('#file-ready').hidden=false;
   $('#close-file-ready').focus();
 }
-$('#ready-download').addEventListener('click',()=>{recordPreparedDownload();});
+function downloadPreparedFile(){
+  const current=preparedFile;if(!current)return;
+  const link=document.createElement('a');link.href=current.url;link.download=current.fileName;link.rel='noopener';
+  link.style.position='fixed';link.style.left='-10000px';link.style.top='0';document.body.appendChild(link);
+  try{
+    if('download' in link){link.click();toast('Your PNG download has started. Check your Downloads folder.');}
+    else{const opened=window.open(current.url,'_blank');if(!opened)window.location.assign(current.url);toast('Your picture is open. Use the browser save option.');}
+    recordPreparedDownload();
+  }catch(error){
+    const opened=window.open(current.url,'_blank');if(!opened)toast('Use Open picture to save your gift.');else recordPreparedDownload();
+  }
+  setTimeout(()=>link.remove(),1000);
+}
+$('#ready-download').addEventListener('click',event=>{event.preventDefault();downloadPreparedFile();});
 $('#ready-share').addEventListener('click',async()=>{
-  if(!preparedFile?.file||!navigator.share)return;
-  const share=navigator.share;
-  try{await share.call(navigator,{files:[preparedFile.file],title:'Your Christmas gift picture',text:'Your personalised picture gift from Mofe'});recordPreparedDownload();closeFileReady();toast('Your picture is ready to save or share.');}
-  catch(error){if(error?.name!=='AbortError')toast('Sharing was not available. Try Save picture to device instead.');}
+  const current=preparedFile;if(!current?.file||typeof navigator.share!=='function')return;
+  try{
+    await navigator.share({files:[current.file],title:'Your Christmas gift picture',text:'Your personalised picture gift from Mofe'});
+    recordPreparedDownload();closeFileReady();toast('Your picture is ready to save or share.');
+  }catch(error){if(error?.name!=='AbortError')toast('Sharing was unavailable. Use Download PNG or Open picture instead.');}
 });
 function closeFileReady(){$('#file-ready').hidden=true;if(preparedFile?.recorded)setTimeout(maybeFeedback,1200);}
 $('#close-file-ready').addEventListener('click',closeFileReady);
@@ -278,9 +294,9 @@ function certificatePage(palette,name){
 function roundCanvasRect(ctx,x,y,w,h,r){
   ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
-function renderCalendarImage(){
-  const canvas=document.createElement('canvas');canvas.width=2400;canvas.height=3200;
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is unavailable');
+function renderCalendarImage(scale=1){
+  const canvas=document.createElement('canvas');canvas.width=Math.round(2400*scale);canvas.height=Math.round(3200*scale);
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is unavailable');ctx.scale(scale,scale);
   const selected=profile&&profile.name?profile:{name:'Friend',colour:colour};
   const palette=palettes[selected.colour]||palettes.gold;
   const rgb=value=>'rgb('+value.join(',')+')';
@@ -318,9 +334,9 @@ function renderCalendarImage(){
   ctx.fillStyle=soft;ctx.font='italic 35px Georgia';ctx.fillText('From Mofe',1200,3115);
   return canvas;
 }
-function renderCertificateImage(){
-  const canvas=document.createElement('canvas');canvas.width=3000;canvas.height=2121;
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is unavailable');
+function renderCertificateImage(scale=1){
+  const canvas=document.createElement('canvas');canvas.width=Math.round(3000*scale);canvas.height=Math.round(2121*scale);
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is unavailable');ctx.scale(scale,scale);
   const selected=profile&&profile.name?profile:{name:'Friend',colour:colour};
   const palette=palettes[selected.colour]||palettes.gold;
   const rgb=value=>'rgb('+value.join(',')+')';
@@ -349,12 +365,42 @@ function renderCertificateImage(){
   ctx.fillStyle=gold;ctx.font='38px Georgia';ctx.fillText('✦',260,310);ctx.fillText('✦',2740,310);ctx.fillText('✦',260,1850);ctx.fillText('✦',2740,1850);
   return canvas;
 }
+async function canvasToPngBlob(canvas){
+  let lastError=null;
+  if(typeof canvas.toBlob==='function'){
+    try{
+      const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(result=>result?resolve(result):reject(new Error('PNG encoding was unavailable')),'image/png');}catch(error){reject(error);}});
+      if(blob&&blob.size>10000)return blob;
+    }catch(error){lastError=error;}
+  }
+  try{
+    const dataUrl=canvas.toDataURL('image/png');
+    const base64=dataUrl.split(',')[1];if(!base64)throw new Error('PNG export was unavailable');
+    const binary=atob(base64),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    const blob=new Blob([bytes],{type:'image/png'});
+    if(blob.size>10000)return blob;
+  }catch(error){lastError=error;}
+  throw lastError||new Error('The PNG could not be created');
+}
+async function createGiftImageBlob(renderer){
+  let lastError=null;
+  for(const scale of [1,.85,.7]){
+    let canvas=null;
+    try{
+      canvas=renderer(scale);
+      const blob=await canvasToPngBlob(canvas);
+      if(blob&&blob.size>10000)return blob;
+      throw new Error('The PNG file is too small');
+    }catch(error){lastError=error;}
+    finally{if(canvas){canvas.width=1;canvas.height=1;}}
+  }
+  throw lastError||new Error('The gift picture could not be created');
+}
 async function downloadCertificateImage(){
   const button=$('.gift[data-kind="certificate"] .download-image');if(button)button.disabled=true;
   try{
-    const canvas=renderCertificateImage();
-    const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(result=>result?resolve(result):reject(new Error('Image encoding failed')),'image/png');}catch(error){reject(error);}});
-    if(!blob||blob.size<10000)throw new Error('The certificate picture could not be created');
+    const blob=await createGiftImageBlob(renderCertificateImage);
     prepareFileDownload(blob,safeName(profile&&profile.name?profile.name:'friend')+'-2026-certificate.png','certificate');
   }catch(err){console.error(err);toast('The certificate picture could not be created. Please try again.');}
   finally{if(button)button.disabled=false;}
@@ -362,9 +408,7 @@ async function downloadCertificateImage(){
 async function downloadCalendarImage(){
   const button=$('.gift[data-kind="calendar"] .download-image');if(button)button.disabled=true;
   try{
-    const canvas=renderCalendarImage();
-    const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(result=>result?resolve(result):reject(new Error('Image encoding failed')),'image/png');}catch(error){reject(error);}});
-    if(!blob||blob.size<10000)throw new Error('The calendar image could not be created');
+    const blob=await createGiftImageBlob(renderCalendarImage);
     prepareFileDownload(blob,safeName(profile&&profile.name?profile.name:'friend')+'-2027-calendar.png','calendar');
   }catch(err){console.error(err);toast('The calendar image could not be created. Please try again.');}
   finally{if(button)button.disabled=false;}
