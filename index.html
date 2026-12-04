@@ -49,14 +49,14 @@ label{display:block;font-size:12px;color:#e9edf1;font-weight:650;margin:0 0 8px}
   <button id="music-retry" class="small-btn music-retry" type="button" hidden>Play Christmas music ♪</button>
   <section class="gifts"><div class="gifts-head"><p class="eyebrow">A little something for you</p><h2>Two gifts, just for you</h2><p>Choose either present to open first. Both will be waiting for you.</p></div>
     <div class="gift-grid">
-      <article class="gift" data-kind="calendar"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 01</p><h3>Your 2027 Calendar</h3><p>A fresh year, with your name and chosen colours.</p><div class="gift-details">Your personalised calendar is ready to prepare.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button" hidden>Download PNG image ↓</button><button class="small-btn secondary download" type="button" hidden>Download PDF ↓</button></div></div></article>
-      <article class="gift" data-kind="certificate"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 02</p><h3>Certificate of Achievement</h3><p>A little reminder of your growth through 2026.</p><div class="gift-details">A keepsake celebrating your effort and perseverance.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download" type="button" hidden>Download PDF ↓</button></div></div></article>
+      <article class="gift" data-kind="calendar"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 01</p><h3>Your 2027 Calendar</h3><p>A fresh year, with your name and chosen colours.</p><div class="gift-details">Your personalised calendar is ready to prepare.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button" hidden>Save calendar picture ↓</button></div></div></article>
+      <article class="gift" data-kind="certificate"><div class="gift-visual"><div class="present"><span class="bow"></span></div></div><div><p class="eyebrow">Gift 02</p><h3>Certificate of Achievement</h3><p>A little reminder of your growth through 2026.</p><div class="gift-details">A keepsake celebrating your effort and perseverance.</div><div class="gift-actions"><button class="small-btn open-gift" type="button">Open present ↗</button><button class="small-btn secondary download-image" type="button" hidden>Save certificate picture ↓</button></div></div></article>
     </div>
   </section>
   <footer class="signature">From Mofe</footer>
 </section>
 </main>
-<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Download to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save a copy ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open / Preview file ↗</a></div><p class="file-help">On iPhone or iPad, use Share and choose Save to Files. On Android, choose Download or Save from the share sheet.</p></section></div>
+<div id="file-ready" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="file-ready-title"><button id="close-file-ready" class="close" type="button" aria-label="Close download options">×</button><p class="eyebrow">Your gift is ready</p><h2 id="file-ready-title">Save your file</h2><p id="file-ready-description">Choose how you would like to save your personalised gift.</p><img id="ready-preview" alt="Preview of your personalised picture" style="display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:#081321;margin:12px 0;border:1px solid #ffffff22"><div class="file-actions"><a id="ready-download" class="primary download-link" href="#" download>Save picture to device ↓</a><button id="ready-share" class="secondary" type="button" hidden>Share / Save picture ↗</button><a id="ready-open" class="secondary download-link" href="#" target="_blank" rel="noopener">Open picture ↗</a></div><p class="file-help">The gift is a PNG picture, not a PDF. On iPhone, use Share and choose Save Image or Save to Photos. On Android, use Save or Download from the share sheet.</p></section></div>
 <div id="feedback" class="modal-backdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="feedback-title"><button id="close-feedback" class="close" type="button" aria-label="Close feedback">×</button><p class="eyebrow">A quick note</p><h2 id="feedback-title">How was your little surprise?</h2><p>Your rating and optional comment are sent securely to Mofe and kept for up to 90 days. Please do not include private or personal details.</p><div id="stars" class="stars" role="radiogroup" aria-label="Rate your experience"><button type="button" data-rating="1" aria-label="1 star">★</button><button type="button" data-rating="2" aria-label="2 stars">★</button><button type="button" data-rating="3" aria-label="3 stars">★</button><button type="button" data-rating="4" aria-label="4 stars">★</button><button type="button" data-rating="5" aria-label="5 stars">★</button></div><label for="comment">Anything you would like to say? <span style="color:#8997a8;font-weight:400">Optional</span></label><textarea id="comment" maxlength="500" placeholder="Share a short comment. Do not include private details..."></textarea><p id="feedback-error" class="error"></p><button id="submit-feedback" class="primary" type="button">Send feedback →</button></section></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script>
@@ -116,8 +116,8 @@ function goSecond(){pageOne.hidden=true;pageTwo.hidden=false;$('#greeting-name')
 document.addEventListener('pointerdown',()=>{if(profile)startMusic()});
 document.addEventListener('keydown',()=>{if(profile)startMusic()});
 $('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);startMusic();goSecond()});
-function openGift(card){if(card.classList.contains('opened'))return;card.classList.add('opened');const openButton=card.querySelector('.open-gift');const pdfButton=card.querySelector('.download');const imageButton=card.querySelector('.download-image');if(pdfButton)pdfButton.hidden=false;if(imageButton)imageButton.hidden=false;if(openButton){openButton.textContent='Opened ✓';openButton.setAttribute('aria-expanded','true');}}
-$('.gift').forEach(card=>{card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));card.querySelector('.gift-visual').addEventListener('click',()=>openGift(card));card.querySelector('.download').addEventListener('click',()=>downloadGift(card.dataset.kind));const imageButton=card.querySelector('.download-image');if(imageButton)imageButton.addEventListener('click',downloadCalendarImage)});
+function openGift(card){if(card.classList.contains('opened'))return;card.classList.add('opened');const openButton=card.querySelector('.open-gift');const imageButton=card.querySelector('.download-image');if(imageButton)imageButton.hidden=false;if(openButton){openButton.textContent='Opened ✓';openButton.setAttribute('aria-expanded','true');}}
+$('.gift').forEach(card=>{card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));card.querySelector('.gift-visual').addEventListener('click',()=>openGift(card));const imageButton=card.querySelector('.download-image');if(imageButton)imageButton.addEventListener('click',()=>card.dataset.kind==='calendar'?downloadCalendarImage():downloadCertificateImage())});
 function cleanPdfText(value){
   const substitutions={'ø':'o','Ø':'O','ł':'l','Ł':'L','đ':'d','Đ':'D','ð':'d','Ð':'D','þ':'th','Þ':'Th','æ':'ae','Æ':'Ae','œ':'oe','Œ':'Oe','ß':'ss'};
   return String(value).replace(/[øØłŁđĐðÐþÞæÆœŒß]/g,ch=>substitutions[ch]||ch)
@@ -200,12 +200,13 @@ function prepareFileDownload(blob,fileName,kind){
   if(preparedFile?.url)URL.revokeObjectURL(preparedFile.url);
   const url=URL.createObjectURL(blob);
   $('#ready-open').href=url;
+  $('#ready-preview').src=url;
   let file=null;
   try{if(typeof File!=='undefined')file=new File([blob],fileName,{type:blob.type||'application/octet-stream'});}catch(e){}
   preparedFile={blob,file,url,fileName,kind,recorded:false};
-  const link=$('#ready-download');link.href=url;link.download=fileName;link.setAttribute('aria-label','Download '+fileName);
-  $('#file-ready-title').textContent=kind==='calendar'?(fileName.endsWith('.png')?'Your calendar image is ready':'Your calendar PDF is ready'):'Your certificate is ready';
-  $('#file-ready-description').textContent=fileName+' is ready. Tap Download to device, or use Share / Save if your phone blocks direct downloads.';
+  const link=$('#ready-download');link.href=url;link.download=fileName;link.setAttribute('aria-label','Save picture '+fileName);
+  $('#file-ready-title').textContent=kind==='calendar'?'Your 2027 calendar picture is ready':'Your 2026 certificate picture is ready';
+  $('#file-ready-description').textContent='Your personalised PNG picture is ready. Save it to your photos or device, or share it.';
   const share=$('#ready-share');
   let canShareFiles=false;
   try{canShareFiles=!!(file&&navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(e){}
@@ -217,8 +218,8 @@ $('#ready-download').addEventListener('click',()=>{recordPreparedDownload();});
 $('#ready-share').addEventListener('click',async()=>{
   if(!preparedFile?.file||!navigator.share)return;
   const share=navigator.share;
-  try{await share.call(navigator,{files:[preparedFile.file],title:'Your Christmas gift',text:'Your personalised gift from Mofe'});recordPreparedDownload();closeFileReady();toast('Your share sheet was opened.');}
-  catch(error){if(error?.name!=='AbortError')toast('Sharing was not available. Try Download to device instead.');}
+  try{await share.call(navigator,{files:[preparedFile.file],title:'Your Christmas gift picture',text:'Your personalised picture gift from Mofe'});recordPreparedDownload();closeFileReady();toast('Your picture is ready to save or share.');}
+  catch(error){if(error?.name!=='AbortError')toast('Sharing was not available. Try Save picture to device instead.');}
 });
 function closeFileReady(){$('#file-ready').hidden=true;if(preparedFile?.recorded)setTimeout(maybeFeedback,1200);}
 $('#close-file-ready').addEventListener('click',closeFileReady);
@@ -317,6 +318,47 @@ function renderCalendarImage(){
   ctx.fillStyle=soft;ctx.font='italic 35px Georgia';ctx.fillText('From Mofe',1200,3115);
   return canvas;
 }
+function renderCertificateImage(){
+  const canvas=document.createElement('canvas');canvas.width=3000;canvas.height=2121;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas is unavailable');
+  const selected=profile&&profile.name?profile:{name:'Friend',colour:colour};
+  const palette=palettes[selected.colour]||palettes.gold;
+  const rgb=value=>'rgb('+value.join(',')+')';
+  const gold=rgb(palette.accent),soft=rgb(palette.light),ink='#243247',paper='#fbf8f0';
+  const bg=ctx.createLinearGradient(0,0,3000,2121);bg.addColorStop(0,'#fffdf8');bg.addColorStop(1,'#f0eadc');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,3000,2121);
+  ctx.fillStyle=ink;ctx.fillRect(0,0,3000,125);ctx.fillRect(0,1996,3000,125);
+  ctx.strokeStyle=gold;ctx.lineWidth=15;ctx.strokeRect(55,55,2890,2011);
+  ctx.strokeStyle=ink;ctx.lineWidth=4;ctx.strokeRect(88,88,2824,1945);
+  ctx.strokeStyle=gold;ctx.lineWidth=5;
+  for(const x of [145,2855])for(const y of [145,1976]){ctx.beginPath();ctx.moveTo(x-34,y);ctx.lineTo(x+34,y);ctx.moveTo(x,y-34);ctx.lineTo(x,y+34);ctx.stroke();}
+  ctx.textAlign='center';ctx.textBaseline='alphabetic';
+  ctx.fillStyle=soft;ctx.font='bold 36px Arial';ctx.fillText('✦  A YEAR OF GROWTH  ✦',1500,220);
+  ctx.fillStyle=ink;ctx.font='bold 142px Georgia';ctx.fillText('Certificate of Achievement',1500,510,2650);
+  ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(720,595);ctx.lineTo(2280,595);ctx.stroke();
+  ctx.fillStyle=gold;ctx.font='bold 38px Arial';ctx.fillText('PRESENTED TO',1500,735);
+  let nameSize=132;ctx.font='bold '+nameSize+'px Georgia';while(ctx.measureText(selected.name).width>2200&&nameSize>64){nameSize-=4;ctx.font='bold '+nameSize+'px Georgia';}
+  ctx.fillStyle=ink;ctx.fillText(selected.name,1500,930,2200);
+  ctx.strokeStyle=gold;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(900,1000);ctx.lineTo(2100,1000);ctx.stroke();
+  ctx.fillStyle='#505966';ctx.font='46px Georgia';ctx.fillText('This picture celebrates your effort, growth and perseverance',1500,1155,2450);
+  ctx.fillText('throughout 2026. Every step forward matters.',1500,1235,2450);
+  ctx.fillStyle=gold;ctx.font='bold 36px Arial';ctx.fillText('KEEP GOING. YOUR STORY IS STILL UNFOLDING.',1500,1435);
+  ctx.strokeStyle='#c7b995';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(380,1565);ctx.lineTo(2620,1565);ctx.stroke();
+  ctx.fillStyle=ink;ctx.font='italic 58px Georgia';ctx.fillText('From Mofe',1500,1710);
+  ctx.fillStyle='#687385';ctx.font='bold 30px Arial';ctx.fillText('DECEMBER 2026  ·  A PERSONAL KEEPSAKE',1500,1855);
+  ctx.fillStyle=gold;ctx.font='38px Georgia';ctx.fillText('✦',260,310);ctx.fillText('✦',2740,310);ctx.fillText('✦',260,1850);ctx.fillText('✦',2740,1850);
+  return canvas;
+}
+async function downloadCertificateImage(){
+  const button=$('.gift[data-kind="certificate"] .download-image');if(button)button.disabled=true;
+  try{
+    const canvas=renderCertificateImage();
+    const blob=await new Promise((resolve,reject)=>{try{canvas.toBlob(result=>result?resolve(result):reject(new Error('Image encoding failed')),'image/png');}catch(error){reject(error);}});
+    if(!blob||blob.size<10000)throw new Error('The certificate picture could not be created');
+    prepareFileDownload(blob,safeName(profile&&profile.name?profile.name:'friend')+'-2026-certificate.png','certificate');
+  }catch(err){console.error(err);toast('The certificate picture could not be created. Please try again.');}
+  finally{if(button)button.disabled=false;}
+}
 async function downloadCalendarImage(){
   const button=$('.gift[data-kind="calendar"] .download-image');if(button)button.disabled=true;
   try{
@@ -326,32 +368,6 @@ async function downloadCalendarImage(){
     prepareFileDownload(blob,safeName(profile&&profile.name?profile.name:'friend')+'-2027-calendar.png','calendar');
   }catch(err){console.error(err);toast('The calendar image could not be created. Please try again.');}
   finally{if(button)button.disabled=false;}
-}
-async function downloadGift(kind){
-  const buttons=$$('.gift .download');buttons.forEach(button=>button.disabled=true);
-  try{
-    const selected=profile&&profile.name?profile:{name:'Friend',colour:colour};
-    const palette=palettes[selected.colour]||palettes.gold;
-    let blob,fileName;
-    if(kind==='calendar'){
-      const pages=[];
-      for(let month=0;month<12;month++)pages.push(calendarPage(month,palette,selected.name,month+1));
-      blob=buildVectorPdf(pages,210,297);
-      fileName=safeName(selected.name)+'-2027-calendar.pdf';
-    }else if(kind==='certificate'){
-      blob=buildVectorPdf([certificatePage(palette,selected.name)],297,210);
-      fileName=safeName(selected.name)+'-2026-certificate.pdf';
-    }else{
-      throw new Error('Unknown gift type');
-    }
-    if(!blob||blob.size<500)throw new Error('The PDF could not be assembled');
-    prepareFileDownload(blob,fileName,kind);
-  }catch(err){
-    console.error(err);
-    toast('The PDF could not be created. Please try again.');
-  }finally{
-    buttons.forEach(button=>button.disabled=false);
-  }
 }
 function maybeFeedback(){const state=load('mofe-feedback-state',{dismissals:0,submitted:false,shown:false,lastDismissed:0});const counts=load('mofe-christmas-downloads',{});if(state.submitted||state.dismissals>=2||(!counts.calendar&&!counts.certificate))return;if(state.shown)return;const wait=state.dismissals===1?Math.max(0,300000-(Date.now()-state.lastDismissed)):1200;state.shown=true;save('mofe-feedback-state',state);feedbackTimer=setTimeout(()=>{const fresh=load('mofe-feedback-state',state);if(!fresh.submitted&&fresh.dismissals<2){$('#feedback').hidden=false;$('#close-feedback').focus()}},wait)}
 function closeFeedback(){const s=load('mofe-feedback-state',{dismissals:0});s.dismissals=Math.min(2,(s.dismissals||0)+1);s.lastDismissed=Date.now();s.shown=false;save('mofe-feedback-state',s);$('#feedback').hidden=true;if(s.dismissals===1){toast('Thanks. You may see the feedback note once more in five minutes.');clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{const fresh=load('mofe-feedback-state',{dismissals:0,submitted:false,shown:false});if(!fresh.submitted&&fresh.dismissals===1){fresh.shown=true;save('mofe-feedback-state',fresh);$('#feedback').hidden=false;$('#close-feedback').focus()}},300000)}else{clearTimeout(feedbackTimer)}}
