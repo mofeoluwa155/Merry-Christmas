@@ -130,21 +130,19 @@ document.addEventListener('pointerdown',()=>{if(profile)startMusic()});
 document.addEventListener('keydown',()=>{if(profile)startMusic()});
 $('#visitor-form').addEventListener('submit',e=>{e.preventDefault();const name=nameInput.value.trim().replace(/\s+/g,' ');if(!name){$('#form-error').textContent='Please enter your first name.';nameInput.focus();return}if(!/^[\p{L}][\p{L}\p{M} '\u2019-]{0,27}$/u.test(name)){$('#form-error').textContent='Please enter a valid first name.';nameInput.focus();return}$('#form-error').textContent='';profile={name,colour};save('mofe-christmas-profile',profile);startMusic();goSecond()});
 function openGift(card){
-  const kind=card.dataset.kind;
-  if(!card.classList.contains('opened')){
-    card.classList.add('opened');
-    const openButton=card.querySelector('.open-gift');
-    const imageButton=card.querySelector('.download-image');
-    if(imageButton)imageButton.hidden=false;
-    if(openButton){openButton.textContent='Preparing picture…';openButton.setAttribute('aria-expanded','true');}
+  if(card.classList.contains('opened'))return;
+  card.classList.add('opened');
+  const openButton=card.querySelector('.open-gift');
+  const imageButton=card.querySelector('.download-image');
+  if(imageButton){
+    imageButton.hidden=false;
+    imageButton.disabled=false;
+    imageButton.textContent=card.dataset.kind==='calendar'?'Save calendar picture ↓':'Save certificate picture ↓';
   }
-  if(card.dataset.preparing==='true')return;
-  if(card.dataset.prepared==='true'&&preparedFile&&preparedFile.kind===kind){
-    $('#file-ready').hidden=false;
-    return;
+  if(openButton){
+    openButton.textContent='Opened ✓';
+    openButton.setAttribute('aria-expanded','true');
   }
-  if(kind==='calendar')downloadCalendarImage();
-  else downloadCertificateImage();
 }
 $('.gift').forEach(card=>{
   card.querySelector('.open-gift').addEventListener('click',()=>openGift(card));
@@ -426,9 +424,7 @@ async function downloadCertificateImage(){
   const button=card?.querySelector('.download-image');
   if(card?.dataset.preparing==='true')return;
   if(card)card.dataset.preparing='true';
-  if(button){button.disabled=true;button.textContent='Preparing picture…';}
-  const openButton=card?.querySelector('.open-gift');
-  if(openButton)openButton.textContent='Preparing picture…';
+  if(button){button.disabled=true;button.textContent='Preparing certificate…';}
   const detail=card?.querySelector('.gift-details');
   if(detail)detail.textContent='Preparing your personalised certificate picture…';
   try{
@@ -436,15 +432,12 @@ async function downloadCertificateImage(){
     const fileName=safeName(profile&&profile.name?profile.name:'friend')+'-2026-certificate.png';
     const links=await uploadGiftForDownload(blob,fileName,'certificate');
     prepareFileDownload(blob,fileName,'certificate',links);
-    if(card)card.dataset.prepared='true';
-    if(detail)detail.textContent='Your certificate picture is ready to save.';
-    if(openButton)openButton.textContent='Picture ready ✓';
-    if(button)button.textContent='Prepare picture again';
+    if(detail)detail.textContent='Your certificate picture is ready. Use Download picture now below.';
+    if(button)button.textContent='Prepare again';
   }catch(err){
     console.error(err);
-    if(detail)detail.textContent='Picture preparation failed. Tap Try again.';
-    if(openButton)openButton.textContent='Try again ↗';
-    if(button)button.textContent='Try again';
+    if(detail)detail.textContent='We could not prepare the certificate. Tap Try again.';
+    if(button)button.textContent='Try again ↓';
     toast(err&&err.message?err.message:'The certificate picture could not be created. Please try again.');
   }finally{
     if(card)delete card.dataset.preparing;
@@ -456,9 +449,7 @@ async function downloadCalendarImage(){
   const button=card?.querySelector('.download-image');
   if(card?.dataset.preparing==='true')return;
   if(card)card.dataset.preparing='true';
-  if(button){button.disabled=true;button.textContent='Preparing picture…';}
-  const openButton=card?.querySelector('.open-gift');
-  if(openButton)openButton.textContent='Preparing picture…';
+  if(button){button.disabled=true;button.textContent='Preparing calendar…';}
   const detail=card?.querySelector('.gift-details');
   if(detail)detail.textContent='Preparing your personalised 2027 calendar…';
   try{
@@ -466,16 +457,13 @@ async function downloadCalendarImage(){
     const fileName=safeName(profile&&profile.name?profile.name:'friend')+'-2027-calendar.png';
     const links=await uploadGiftForDownload(blob,fileName,'calendar');
     prepareFileDownload(blob,fileName,'calendar',links);
-    if(card)card.dataset.prepared='true';
-    if(detail)detail.textContent='Your calendar picture is ready to save.';
-    if(openButton)openButton.textContent='Picture ready ✓';
-    if(button)button.textContent='Prepare picture again';
+    if(detail)detail.textContent='Your calendar picture is ready. Use Download picture now below.';
+    if(button)button.textContent='Prepare again';
   }catch(err){
     console.error(err);
-    if(detail)detail.textContent='Picture preparation failed. Tap Try again.';
-    if(openButton)openButton.textContent='Try again ↗';
-    if(button)button.textContent='Try again';
-    toast(err&&err.message?err.message:'The calendar picture could not be created. Please try again.');
+    if(detail)detail.textContent='We could not prepare the calendar. Tap Try again.';
+    if(button)button.textContent='Try again ↓';
+    toast(err&&err.message?err.message:'The calendar image could not be created. Please try again.');
   }finally{
     if(card)delete card.dataset.preparing;
     if(button)button.disabled=false;
